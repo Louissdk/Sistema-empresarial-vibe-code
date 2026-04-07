@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dynatec V2.777 - SGE</title>
+<link rel="stylesheet" href="css/main.css"/>
+</head>
+<body class="mode-light" data-accent="blue">
+
+<!-- ===== LOGIN ===== -->
+<div id="ls">
+  <div class="lcard">
+    <div class="licon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div class="ltitle">Dynatec</div>
+    <div class="lver">V2.777 · SGE</div>
+    <div class="lsub">Sistema de Gestão Empresarial<br>DYNATEC MATERIAIS ELÉTRICOS LTDA</div>
+    <div id="lclock" style="font-size:13px;font-weight:700;color:#0D6EFD;letter-spacing:1px;margin-bottom:1.5rem;font-variant-numeric:tabular-nums">00:00:00</div>
+    <div class="lfield-outer">
+      <label>Usuário</label>
+      <div class="lfield-row" id="lu-row">
+        <span class="lfield-ico" id="lu-ico">👤</span>
+        <input type="text" id="lu" placeholder="Digite seu usuário" autocomplete="off"
+          onfocus="document.getElementById('lu-row').classList.add('focused')"
+          onblur="if(!this.value)document.getElementById('lu-row').classList.remove('focused')"/>
+      </div>
+    </div>
+    <div class="lfield-outer">
+      <label>Senha</label>
+      <div class="lfield-row" id="lp-row">
+        <span class="lfield-ico" id="lp-ico">🔒</span>
+        <input type="password" id="lp" placeholder="Digite sua senha"
+          onfocus="document.getElementById('lp-row').classList.add('focused')"
+          onblur="if(!this.value)document.getElementById('lp-row').classList.remove('focused')"/>
+        <span class="lfield-eye" id="eye-btn" onclick="togglePw()" title="Mostrar/ocultar senha">
+          <svg id="eye-open" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg id="eye-closed" viewBox="0 0 24 24" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        </span>
+      </div>
+    </div>
+    <button class="lbtn" onclick="doLogin()">Entrar no Sistema</button>
+    <div class="lerr" id="le"></div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="tlogo">
+    <div class="tlogoicon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div><div class="tlogotxt">Dynatec</div><div class="tlogover">V2.777 · SGE</div></div>
+  </div>
+  <div class="tmid">
+    <div class="talert" id="btn-atraso" onclick="abrirModalAtraso()" style="display:none">⚠ <span id="atraso-count">0</span> Pedido(s) em Atraso!</div>
+    <span class="tdate" id="tdate">13/03/2026</span>
+  </div>
+  <div class="tright">
+    <div class="tcompany"><strong>DYNATEC MATERIAIS ELÉTRICOS LTDA</strong>08.714.980/0001-04 · Acesso: 2075</div>
+    <div class="tavatar" id="tav">CL</div>
+    <span class="tname" id="tnm">Claudete</span>
+    <div class="theme-wrap">
+      <button class="theme-btn" onclick="toggleThemeMenu()" title="Alterar tema">🎨</button>
+      <div class="theme-menu" id="themeMenu">
+    <div style="padding:10px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;gap:10px">
+      <span style="font-size:10px;font-weight:700;color:var(--mt);letter-spacing:.5px;white-space:nowrap;text-transform:uppercase">Modo Escuro</span>
+      <button id="theme-toggle-btn" onclick="toggleDarkMode()" title="Alternar modo claro/escuro">
+        <div id="theme-toggle-circle"></div>
+      </button>
+    </div>
+    <div style="padding:4px 8px 2px;font-size:9px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.5px">Cor principal</div>
+    <div class="theme-opt" onclick="setAccent('blue')">  <span class="theme-dot" style="background:#0D6EFD"></span> Azul</div>
+    <div class="theme-opt" onclick="setAccent('violet')"><span class="theme-dot" style="background:#7c3aed"></span> Roxo</div>
+    <div class="theme-opt" onclick="setAccent('green')"> <span class="theme-dot" style="background:#10b981"></span> Verde</div>
+    <div class="theme-opt" onclick="setAccent('red')">   <span class="theme-dot" style="background:#ef4444"></span> Vermelho</div>
+    <div class="theme-opt" onclick="setAccent('yellow')"><span class="theme-dot" style="background:#ca8a04"></span> Ouro</div>
+    <div class="theme-opt" onclick="setAccent('orange')"><span class="theme-dot" style="background:#ea580c"></span> Laranja</div>
+</div>
+    </div>
+    <button class="tsair" onclick="doLogout()">Sair</button>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<div class="nb">
+  <div class="ni"><div class="nl" onclick="showPg('dash')">🏠 Início</div></div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Cadastros<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="dsub"><div class="di">Clientes<div class="ddsub">
+        <div class="di" onclick="showPg('clientes')">Clientes</div>
+        <div class="di" onclick="showPg('financeiro')">Acertos no Crédito</div>
+        <div class="di" onclick="wip('Grupos de Clientes')">Grupos</div>
+        <div class="di" onclick="wip('Ramos de Atividade')">Ramos de Atividade</div>
+      </div></div></div>
+      <div class="di" onclick="wip('Fornecedores')">Fornecedores</div>
+      <div class="dsub"><div class="di">Produtos<div class="ddsub">
+        <div class="di" onclick="showPg('produtos')">Produtos</div>
+        <div class="di" onclick="showPg('produtos')">Produtos Inativos</div>
+        <div class="di" onclick="showPg('produtos')">Est. Próx. Mínimo</div>
+        <div class="di" onclick="showPg('produtos')">Acertos no Custo</div>
+        <div class="di" onclick="showPg('produtos')">Acertos no Estoque</div>
+        <div class="di" onclick="wip('Grupos de Produtos')">Grupos / Subgrupos</div>
+        <div class="di" onclick="wip('Marcas e Cotações')">Marcas / Cotações</div>
+      </div></div></div>
+      <div class="di" onclick="wip('Transportadoras')">Transportadoras</div>
+    </div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Orçamentos<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd"><div class="di" onclick="novoPedido();showPg('pedido')">Lançar (ALT+9)</div></div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Pedidos<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="di" onclick="novoPedido();showPg('pedido')">Lançar (ALT+8)</div>
+      <div class="dsep"></div>
+      <div class="dsub"><div class="di">Relatórios<div class="ddsub">
+        <div class="di" onclick="showPg('relatorio')">Principal (ALT+m)</div>
+        <div class="di" onclick="showPg('pendencias')">Pendências</div>
+        <div class="di" onclick="showPg('relatorio')">Faturamento em Aberto</div>
+        <div class="di" onclick="showPg('relatorio')">Vendedores</div>
+        <div class="di" onclick="showPg('relatorio')">Ranking de Produtos</div>
+        <div class="di" onclick="showPg('relatorio')">Ranking de Clientes</div>
+      </div></div></div>
+      <div class="di" onclick="wip('Devolução')">Devolução</div>
+      <div class="di" onclick="wip('Complementar')">Complementar</div>
+      <div class="di" onclick="showPg('caixa')">Caixa</div>
+    </div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">OC<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="di" onclick="wip('OC Manual')">Lançar Manual</div>
+      <div class="di" onclick="wip('OC Automático')">Lançar Automático</div>
+      <div class="di" onclick="wip('Relatório OC')">Relatório</div>
+      <div class="di" onclick="wip('Download SEFAZ')">Download SEFAZ</div>
+    </div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Notas Fiscais<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="di" onclick="showPg('nf')">Aprovadas / Assinadas</div>
+      <div class="di" onclick="showPg('nf')">Canceladas / Denegadas</div>
+      <div class="di" onclick="showPg('nf')">Entradas / Enviadas</div>
+      <div class="di" onclick="showPg('nf')">Cartas de Correção</div>
+      <div class="dsep"></div>
+      <div class="di" onclick="wip('Enviar NFe por Email')">Enviar NFe por Email</div>
+      <div class="di" onclick="wip('Imprimir NF')">Imprimir</div>
+      <div class="di" onclick="wip('Rel. Gerencial NF')">Relatório Gerencial</div>
+    </div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Financeiro<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="dsub"><div class="di">Lançar<div class="ddsub">
+        <div class="di" onclick="showPg('financeiro')">Contas a Receber</div>
+        <div class="di" onclick="showPg('financeiro')">Contas a Pagar</div>
+        <div class="di" onclick="showPg('financeiro')">Entradas</div>
+        <div class="di" onclick="showPg('financeiro')">Saídas</div>
+      </div></div></div>
+      <div class="dsub"><div class="di">Relatórios<div class="ddsub">
+        <div class="di" onclick="showPg('financeiro')">Contas a Receber</div>
+        <div class="di" onclick="showPg('financeiro')">Contas a Pagar</div>
+        <div class="di" onclick="wip('Concatenada')">Concatenada</div>
+        <div class="di" onclick="showPg('financeiro')">Entradas / Saídas</div>
+      </div></div></div>
+      <div class="di" onclick="wip('Grupos de Entradas')">Grupos de Entradas</div>
+      <div class="di" onclick="wip('Grupos de Saídas')">Grupos de Saídas</div>
+    </div>
+  </div>
+  <div class="ni">
+    <div class="nl" onclick="tNav(this)">Ferramentas<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+    <div class="dd">
+      <div class="di" onclick="openM('m-senha')">Alterar Senha</div>
+      <div class="di" onclick="remPedBranco()">Remover Pedidos em Branco</div>
+      <div class="di" onclick="wip('Manual YouTube')">Manual (YouTube)</div>
+      <div class="di" onclick="showPg('usuarios')">Gerenciar Usuários</div>
+      <div class="di" onclick="exportarDB()">💾 Exportar Dados (Backup)</div>
+      <div class="di" onclick="importarDB()">📥 Importar Dados</div>
+      <div class="di" onclick="limparDB()" style="color:var(--rd)">🗑 Resetar Todos os Dados</div>
+      <div class="dsep"></div>
+      <div class="di" onclick="showPg('historico')">Histórico do Sistema</div>
+    </div>
+  </div>
+</div>
+
+<div class="ml">
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sbb" data-tip="Lançar Pedido" onclick="showPg('pedido')"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+  <div class="sbb" data-tip="Relatórios" onclick="showPg('relatorio')"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="13" y2="15"/></svg></div>
+  <div class="sbb" data-tip="Produtos" onclick="showPg('produtos')"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:inherit;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></div>
+  <div class="sbb" data-tip="Clientes" onclick="showPg('clientes')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+  <div class="sbb" data-tip="Pesquisa Geral" onclick="showPg('busca');"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></div>
+  <div class="sbb" data-tip="Pendências" onclick="showPg('pendencias')"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div>
+  <div class="sbb" data-tip="Financeiro" onclick="showPg('financeiro')"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+  <div class="sbb" data-tip="Caixa" onclick="showPg('caixa')"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div>
+  <div class="sbb" data-tip="Usuários" onclick="showPg('usuarios')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+  <div class="sbb" data-tip="Histórico" onclick="showPg('historico')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+</div>
+
+<!-- CONTENT -->
+<div class="ct" id="ct">
+
+<!-- ===== MODAIS GLOBAIS ===== -->
+<div class="moverlay" id="m-busca"><div class="mbox"><button class="mclose" onclick="closeM('m-busca')">×</button>
+  <div class="mtitle">🔍 Buscar Pedido / Orçamento</div>
+  <div class="mgrid"><label>Nº Pedido</label><input type="text" id="bn" placeholder="Ex: 6955"/><label>Cliente</label><input type="text" id="bc" placeholder="Nome ou código"/></div>
+  <div class="mfooter"><button class="mbp" onclick="buscarPed()">Buscar</button><button class="mbs" onclick="closeM('m-busca')">Fechar</button></div>
+  <div id="br" style="margin-top:10px"></div>
+</div></div>
+
+<div class="moverlay" id="m-pgto"><div class="mbox"><button class="mclose" onclick="closeM('m-pgto')">×</button>
+  <div class="mtitle">💳 Informações de Pagamento (SHIFT+W)</div>
+  <div class="mgrid">
+    <label>Forma</label><select id="pf"><option>À Vista</option><option>Boleto</option><option>Pix</option><option>Cartão Crédito</option><option>Cartão Débito</option><option>Transferência</option><option>Cheque</option></select>
+    <label>Parcelas</label><select id="pp"><option>1x</option><option>2x</option><option>3x</option><option>4x</option><option>6x</option><option>10x</option><option>12x</option></select>
+    <label>Vencimento</label><input type="text" id="pv" placeholder="dd/mm/aaaa"/>
+    <label>Desconto %</label><input type="text" id="pd" value="0,00"/>
+    <label>Acréscimo %</label><input type="text" id="pa" value="0,00"/>
+    <label>Obs.</label><input type="text" id="po" placeholder="Detalhes"/>
+  </div>
+  <div class="mfooter"><button class="mbp" onclick="savePgto()">Confirmar</button><button class="mbs" onclick="closeM('m-pgto')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-obs"><div class="mbox"><button class="mclose" onclick="closeM('m-obs')">×</button>
+  <div class="mtitle">📝 Observações do Pedido (SHIFT+Q)</div>
+  <div class="mgrid">
+    <label>Nota interna</label><textarea id="on" placeholder="Informações internas..." style="min-height:50px"></textarea>
+    <label>Tipo de frete</label><select id="of"><option>CIF (remetente paga)</option><option>FOB (destinatário paga)</option><option>Terceiros</option><option>Sem frete</option></select>
+    <label>Transportadora</label><input type="text" id="ot" placeholder="Nome da transportadora"/>
+    <label>Prazo entrega</label><input type="text" id="opr" placeholder="Ex: 5 dias úteis"/>
+    <label>Obs. NF-e</label><textarea id="onfe" style="min-height:38px" placeholder="Obs. que constará na nota..."></textarea>
+  </div>
+  <div class="mfooter"><button class="mbp" onclick="saveObs()">Confirmar</button><button class="mbs" onclick="closeM('m-obs')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-cli"><div class="mbox wide"><button class="mclose" onclick="closeM('m-cli')">×</button>
+  <div class="mtitle">👥 Selecionar Cliente (SHIFT+Y)</div>
+  <input type="text" id="cs" placeholder="Buscar por nome, código ou CNPJ..." style="width:100%;padding:8px 10px;border:1.5px solid var(--bd);border-radius:8px;font-size:11px;margin-bottom:8px;outline:none;background:var(--ibg);color:var(--tx)" oninput="filtCli()"/>
+  <div id="cl" style="max-height:210px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px"></div>
+  <div style="margin-top:10px;display:flex;gap:8px"><button class="mbp" onclick="novoCli()">+ Novo Cliente</button><button class="mbs" onclick="closeM('m-cli')">Fechar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-print"><div class="mbox wide"><button class="mclose" onclick="closeM('m-print')">×</button>
+  <div class="mtitle" id="mpt">Imprimir</div>
+  <div style="background:var(--sf2);border:1px solid var(--bd);border-radius:8px;padding:12px;font-size:10px;white-space:pre-wrap;font-family:'Courier New',monospace;color:var(--tx);min-height:130px;max-height:320px;overflow-y:auto" id="mpp"></div>
+  <div class="mfooter"><button class="mbp" onclick="alert('Enviado à impressora!')">🖨 Imprimir</button><button class="mbs" onclick="closeM('m-print')">Fechar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-wip"><div class="mbox"><button class="mclose" onclick="closeM('m-wip')">×</button>
+  <div class="mtitle" id="wip-t">Em Desenvolvimento</div>
+  <div style="text-align:center;padding:20px 0"><div style="font-size:36px;margin-bottom:12px">🚧</div><p style="color:var(--mt);font-size:12px;line-height:1.6" id="wip-m"></p></div>
+  <div class="mfooter"><button class="mbp" onclick="closeM('m-wip')">Ok, entendido!</button></div>
+</div></div>
+
+<div class="moverlay" id="m-nfe"><div class="mbox"><button class="mclose" onclick="closeM('m-nfe')">×</button>
+  <div class="mtitle">📄 Emitir NF-e (DANFE)</div>
+  <div style="font-size:11px;color:var(--mt);margin-bottom:10px">Pedido: <strong id="nfe-ped" style="color:var(--tx)">—</strong> | Próximo nº: <strong style="color:var(--acc)">1</strong></div>
+  <div class="mgrid">
+    <label>Série</label><input type="text" value="1" style="width:60px"/>
+    <label>Natureza Op.</label><input type="text" value="VENDA DE MERCADORIA"/>
+    <label>CFOP</label><input type="text" value="5102"/>
+    <label>Ambiente</label><select><option>Homologação (Teste)</option><option>Produção</option></select>
+  </div>
+  <div class="mfooter"><button class="mbp" onclick="closeM('m-nfe');logH('NF-e','Emissão solicitada para pedido '+gv('pnl'));alert('NF-e enviada para processamento SEFAZ!\n⚠ Integração real disponível em produção.')">Emitir NF-e</button><button class="mbs" onclick="closeM('m-nfe')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-fat"><div class="mbox"><button class="mclose" onclick="closeM('m-fat')">×</button>
+  <div class="mtitle">🧾 Informações de Faturamento (SHIFT+O)</div>
+  <div class="mgrid">
+    <label>Ped. cliente</label><input type="text" id="fat-pedcli" placeholder="Nº pedido do cliente"/>
+    <label>Contato</label><input type="text" id="fat-cont" placeholder="Nome do contato"/>
+    <label>E-mail fatura</label><input type="text" id="fat-email" placeholder="email@empresa.com"/>
+    <label>Obs.</label><textarea id="fat-obs" placeholder="Instruções de faturamento..." style="min-height:46px"></textarea>
+  </div>
+  <div class="mfooter"><button class="mbp" onclick="saveFat()">Confirmar</button><button class="mbs" onclick="closeM('m-fat')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-senha"><div class="mbox"><button class="mclose" onclick="closeM('m-senha')">×</button>
+  <div class="mtitle">🔐 Alterar Senha</div>
+  <div class="mgrid">
+    <label>Senha atual</label><input type="password" id="s-atual" placeholder="Senha atual"/>
+    <label>Nova senha</label><input type="password" id="s-nova" placeholder="Mínimo 4 caracteres"/>
+    <label>Confirmar</label><input type="password" id="s-conf" placeholder="Confirmar nova senha"/>
+  </div>
+  <div class="mfooter"><button class="mbp" onclick="alterarSenha()">Alterar Senha</button><button class="mbs" onclick="closeM('m-senha')">Cancelar</button></div>
+</div></div>
+
+<div class="moverlay" id="m-memo-edit"><div class="mbox"><button class="mclose" onclick="closeM('m-memo-edit')">×</button>
+  <div class="mtitle">✏ Editar Lembrete</div>
+  <textarea id="memo-edit-txt" style="width:100%;padding:9px;border:1.5px solid var(--bd);border-radius:8px;font-size:12px;min-height:80px;resize:vertical;outline:none;background:var(--ibg);color:var(--tx)" placeholder="Digite o lembrete..."></textarea>
+  <div style="margin-top:8px"><div style="font-size:10px;color:var(--mt);margin-bottom:5px;font-weight:500">Cor:</div><div id="memo-edit-colors" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+  <div class="mfooter"><button class="mbp" onclick="saveMemoEdit()">Salvar</button><button class="mbs" onclick="closeM('m-memo-edit')">Cancelar</button></div>
+</div></div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="pg-dash">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Painel de Controle</div>
+  <div class="kgrid">
+    <div class="kcard"><div class="kicon" style="background:rgba(var(--acc-rgb),.1)"><svg viewBox="0 0 24 24" style="stroke:var(--acc)"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div><div><div class="klabel">Pedidos hoje</div><div class="kval" style="color:var(--acc)">5</div></div></div>
+    <div class="kcard"><div class="kicon" style="background:rgba(25,135,84,.1)"><svg viewBox="0 0 24 24" style="stroke:var(--gn)"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="klabel">Total do dia</div><div class="kval" style="color:var(--gn);font-size:14px">R$&nbsp;7.134,99</div></div></div>
+    <div class="kcard"><div class="kicon" style="background:rgba(25,135,84,.1)"><svg viewBox="0 0 24 24" style="stroke:var(--gn)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="klabel">Clientes cad.</div><div class="kval" style="color:var(--gn)" id="kpi-cli">0</div></div></div>
+    <div class="kcard"><div class="kicon" style="background:rgba(133,100,4,.12)"><svg viewBox="0 0 24 24" style="stroke:var(--am)"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg></div><div><div class="klabel">Pendências</div><div class="kval" style="color:var(--am)">3</div></div></div>
+  </div>
+  <div class="dash-main">
+    <div class="memo-wrap">
+      <div class="memo-head">
+        <span class="memo-title">📌 Lembretes do Dia</span>
+        <button class="memo-add" onclick="addMemo()" title="Adicionar lembrete">+</button>
+      </div>
+      <div class="memo-grid" id="memo-list"></div>
+    </div>
+    <div>
+      <div class="ped-side-title">Últimos 4 pedidos</div>
+      <div id="ped-side"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PEDIDO ===== -->
+<div id="pg-pedido" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>Lançar Pedido de Venda</div>
+  <div class="ptbar">
+    <div class="narr">
+      <button onclick="navPed('F')" title="Primeiro (SHIFT+ALT+↑)">«</button>
+      <button onclick="navPed('P')" title="Anterior (SHIFT+ALT+←)">‹</button>
+      <button onclick="navPed('N')" title="Próximo (SHIFT+ALT+→)">›</button>
+      <button onclick="navPed('L')" title="Último (SHIFT+ALT+↓)">»</button>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="vbtn" onclick="openM('m-busca')" data-tip="Buscar Pedido (SHIFT+7)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg></div>
+      <div class="vbtn" onclick="openM('m-pgto')" data-tip="Pagamento (SHIFT+W)"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+      <div class="vbtn" onclick="openM('m-obs')" data-tip="Observações (SHIFT+Q)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="8" y1="13" x2="16" y2="13"/></svg></div>
+      <div class="vbtn" id="btn-custo" onclick="togCusto()" data-tip="Mostrar/Ocultar Custo (SHIFT+T)"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div class="vbtn" onclick="openM('m-fat')" data-tip="Informações de Faturamento (SHIFT+O)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M9 12h6M9 15h4"/></svg></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="vbtn" onclick="openM('m-cli')" data-tip="Selecionar Cliente (SHIFT+Y)"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="vbtn" onclick="novoCli()" data-tip="Novo Cliente (SHIFT+U)"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="17" y1="11" x2="23" y2="11"/></svg></div>
+      <div class="vbtn" onclick="editarCliAtual()" data-tip="Editar Cliente (ALT+N)"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="vbtn" onclick="imprP('F')" data-tip="Imprimir Pedido c/ Valores — Fornecedor (SHIFT+K)"><svg viewBox="0 0 24 24"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></div>
+      <div class="vbtn" onclick="imprP('S')" data-tip="Imprimir Pedido s/ Valores — Fábrica (SHIFT+C)"><svg viewBox="0 0 24 24"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/><line x1="9" y1="18" x2="15" y2="18" style="stroke-dasharray:2"/></svg></div>
+      <div class="vbtn" onclick="imprEtq()" data-tip="Imprimir Etiqueta de Envio (Correios)"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="22" height="18" rx="2"/><path d="M1 9h22M8 3v6"/></svg></div>
+      <div class="vbtn" onclick="imprDecl()" data-tip="Imprimir Declaração de Conteúdo"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg></div>
+      <div class="vbtn" onclick="imprComanda()" data-tip="Imprimir Comanda"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="vbtn gn" onclick="openM('m-nfe')" data-tip="Emitir NF-e DANFE (SHIFT+ALT+A)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M9 15l2 2 4-4"/></svg></div>
+      <div class="vbtn" onclick="wip('Pré-visualizar NF-e DANFE')" data-tip="Pré-visualizar NF-e DANFE"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div class="vbtn" onclick="showPg('relatorio')" data-tip="Relatório de Pedidos (ALT+M)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="13" y2="15"/></svg></div>
+      <div class="vbtn gn" onclick="novoPedido()" data-tip="Lançar Novo Pedido (ALT+8)"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="12" y1="10" x2="12" y2="16"/><line x1="9" y1="13" x2="15" y2="13"/></svg></div>
+      <div class="vbtn" onclick="copiarPedido()" data-tip="Copiar Pedido (SHIFT+V)"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+      <div class="vbtn" onclick="transformarOrc()" data-tip="Transformar em Orçamento (SHIFT+B)"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M8 8h8M8 16h5"/></svg></div>
+      <div class="vbtn" onclick="atualizarPed()" data-tip="Atualizar Pedido (SHIFT+M)"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.08-7.59"/></svg></div>
+      <div class="vbtn" onclick="enviarWhatsApp()" data-tip="Compartilhar via WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+      <div class="vbtn" onclick="enviarEmail()" data-tip="Enviar por E-mail (ALT+0)"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+      <div class="vbtn" onclick="wip('Transferir para Outra Unidade')" data-tip="Transferir para Outra Unidade"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+    </div>
+    <div class="tsep"></div>
+    <div class="tgrp">
+      <div class="vbtn dng" onclick="excluirPedido()" data-tip="Excluir Pedido (SHIFT+N)"><svg viewBox="0 0 24 24"><polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></div>
+    </div>
+  </div>
+
+  <div class="pibar">
+    <!-- Nº Pedido -->
+    <div class="piitem">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      <span class="pilabel">Pedido</span><span class="pivalue" id="pnl">—</span>
+    </div>
+    <!-- Cliente -->
+    <div class="piitem">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="pilabel">Cliente</span>
+      <span class="pivalue" id="pcl" style="max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</span>
+    </div>
+    <!-- Responsável -->
+    <div class="piitem">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 8 0v2"/></svg>
+      <span class="pilabel">Resp.</span><span class="pivalue" id="presp">—</span>
+    </div>
+    <!-- Data de Criação (imutável) -->
+    <div class="piitem" title="Data e hora exata da criação do pedido — imutável">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="pilabel">Criado em</span>
+      <span class="pivalue" id="pdata-criacao" style="font-size:10px">—</span>
+      <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#f87171;fill:none;stroke-width:2;margin-left:3px;flex-shrink:0" title="Imutável"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <!-- Data de Entrega (editável) -->
+    <div class="piitem" style="cursor:pointer" onclick="abrirEditarEntrega()" title="Clique para alterar a data de entrega">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14l3 3 5-5"/></svg>
+      <span class="pilabel">Entrega</span>
+      <span class="pivalue" id="pdata-entrega" style="color:#34d399">—</span>
+      <svg viewBox="0 0 24 24" style="width:10px;height:10px;stroke:#34d399;fill:none;stroke-width:2;margin-left:3px;flex-shrink:0"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </div>
+    <!-- Total -->
+    <div class="piitem">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span class="pilabel">Total</span><span class="pivalue gt" id="ptl">R$ 0,00</span>
+    </div>
+    <!-- Pagamento (oculto até definir) -->
+    <div class="piitem" id="pgto-w" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      <span class="pilabel">Pgto</span><span class="pivalue" id="pgto-lbl" style="color:#93c5fd"></span>
+    </div>
+    <!-- Frete (oculto até definir) -->
+    <div class="piitem" id="frete-w" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span class="pilabel">Frete</span><span class="pivalue" id="frete-lbl" style="color:#93c5fd"></span>
+    </div>
+    <!-- Transportadora (oculto até definir) -->
+    <div class="piitem" id="transp-w" style="display:none">
+      <svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      <span class="pilabel">Transp.</span><span class="pivalue" id="transp-lbl" style="color:#93c5fd"></span>
+    </div>
+    <!-- Faturamento (oculto até definir) -->
+    <div class="piitem" id="fat-w" style="display:none">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="pilabel">Faturamento</span><span class="pivalue" style="color:#93c5fd">Configurado</span>
+    </div>
+  </div>
+<div class="panel" style="margin-bottom:10px">
+    <div class="ph">Escolher Produto
+    <span style="font-size:10px;font-weight:400;color:var(--mt)">Digite código, descrição ou código do cliente</span>
+  </div>
+  <div style="padding:12px">
+    <div class="frow" style="align-items:flex-start">
+      <!-- Busca autocomplete -->
+      <div class="ffield" style="flex:2;position:relative">
+        <label>Produto</label>
+        <input type="text" id="ped-search" placeholder="Buscar por código, descrição ou cód. cliente..."
+          autocomplete="off"
+          oninput="prodSearch(this.value)"
+          onkeydown="prodSearchKey(event)"
+          style="width:100%"/>
+        <div id="prod-dropdown" style="
+          display:none;position:absolute;top:100%;left:0;right:0;
+          background:var(--sf);border:1.5px solid var(--acc);border-top:none;
+          border-radius:0 0 9px 9px;max-height:220px;overflow-y:auto;
+          z-index:300;box-shadow:0 8px 20px var(--sh)">
+        </div>
+        <input type="hidden" id="ped-prod"/>
+      </div>
+      <div class="ffield" style="width:76px"><label>Qtde</label><input type="number" id="ped-qtd" value="1" min="1"/></div>
+      <div class="ffield" style="width:112px"><label>Valor Unitário</label><input type="text" id="ped-vu" placeholder="0,00" class="moeda"/></div>
+      <div class="ffield">
+        <label style="visibility:hidden">.</label>
+        <button class="badd" onclick="addItem()" title="Adicionar item ao pedido" style="display:flex;align-items:center;gap:5px">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="12" y1="11" x2="12" y2="17"/>
+            <line x1="9" y1="14" x2="15" y2="14"/>
+          </svg>
+          Adicionar
+        </button>
+      </div>
+    </div>
+    <!-- Item selecionado preview -->
+    <div id="prod-selected-preview" style="display:none;background:var(--acc-light);border:1px solid var(--acc);border-radius:7px;padding:6px 10px;font-size:11px;color:var(--acc);margin-top:4px">
+      <span id="prod-selected-name"></span>
+      <button onclick="limparProdSel()" style="float:right;background:none;border:none;cursor:pointer;color:var(--acc);font-size:13px;line-height:1">×</button>
+    </div>
+    <div style="font-size:10px;color:var(--mt);margin-top:5px">
+      Clique nos slots de foto na tabela para adicionar imagens (até 2 por item).
+    </div>
+  </div>
+</div>
+
+  <div class="panel">
+    <div class="ph">Itens do Pedido
+      <div style="display:flex;gap:7px"><button class="bsave" onclick="salvarPedido()">💾 Salvar Pedido</button><button class="bcanc" onclick="showPg('dash')">Cancelar</button></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr><th style="width:30px">#</th><th style="width:106px">Fotos (PNG)</th><th>Cód / Descrição</th><th style="width:74px">NCM</th><th style="width:42px">Qtde</th><th style="width:33px">Vol</th><th style="width:82px">V.Unit</th><th style="width:82px">V.Total</th><th id="col-custo" style="width:72px;display:none">Custo</th><th style="width:92px">Ações</th></tr></thead>
+        <tbody id="bi"><tr><td colspan="9" style="text-align:center;color:var(--mt);padding:22px;font-size:12px">Nenhum item adicionado.</td></tr></tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--bd);gap:10px;align-items:center">
+        <span style="font-size:12px;color:var(--mt);font-weight:500">Total do Pedido</span>
+        <span style="font-size:19px;font-weight:700;color:var(--gn)" id="ped-total">R$&nbsp;0,00</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CLIENTES ===== -->
+<div id="pg-clientes" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Cadastro de Clientes</div>
+
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ph">Clientes cadastrados <span id="cli-count" style="font-size:10px;font-weight:400;color:var(--mt)"></span>
+      <button class="badd" onclick="novoCadastro()" style="height:28px;font-size:10px;padding:0 12px">+ Novo Cliente</button>
+    </div>
+    <table class="tbl"><thead><tr><th>Cód.</th><th>Nome</th><th>CNPJ/CPF</th><th>Cidade</th><th>Regime</th><th>Tipo</th><th>Telefone</th><th>Limite</th><th>Ações</th></tr></thead>
+    <tbody id="body-clientes"><tr><td colspan="9" style="text-align:center;color:var(--mt);padding:16px">Nenhum cliente cadastrado.</td></tr></tbody></table>
+  </div>
+
+  <div id="cli-form-panel" class="panel">
+    <div class="ph"><span id="cli-form-title">Novo Cliente</span> <span id="cli-cod-lbl" style="font-size:10px;font-weight:400;color:var(--mt)">Código automático</span></div>
+    <div style="padding:14px">
+      <div id="cnpj-msg"></div>
+      <div class="cgrid">
+        <div class="csec">Identificação</div>
+        <label>Nome Fantasia *</label><input type="text" id="c-nome" placeholder="Nome fantasia"/>
+        <label>Razão Social</label><input type="text" id="c-razao"/>
+        <label>CNPJ</label>
+        <div class="crow"><input type="text" id="c-cnpj" placeholder="00.000.000/0000-00" oninput="fmtCnpj(this)" maxlength="18"/><button class="badd" style="height:30px;font-size:10px;white-space:nowrap" onclick="buscarCnpj()">Buscar CNPJ</button></div>
+        <label>CPF</label><input type="text" id="c-cpf" placeholder="000.000.000-00"/>
+        <label>IE</label><input type="text" id="c-ie"/>
+        <label>RG</label><input type="text" id="c-rg"/>
+        <label>Regime Fiscal</label>
+        <select id="c-regime">
+          <option value="">Selecione...</option>
+          <option>Simples Nacional</option>
+          <option>Lucro Presumido</option>
+          <option>Lucro Real</option>
+          <option>MEI</option>
+          <option>Isento / Não contribuinte</option>
+        </select>
+
+        <div class="csec">Grupo / Filial</div>
+        <label>Tipo de Empresa</label>
+        <select id="c-tipo-emp">
+          <option value="">Independente</option>
+          <option>Matriz</option>
+          <option>Filial</option>
+        </select>
+        <label>Grupo / Nome Matriz</label><input type="text" id="c-grupo-emp" placeholder="Nome do grupo ou CNPJ da matriz"/>
+
+        <div class="csec">Atividades Econômicas</div>
+        <label>Atividade Principal</label>
+        <select id="c-ramo">
+          <option value="">Selecione...</option>
+          <option>Comércio de Colchões</option><option>Industria de Molas</option>
+          <option>Comércio de Informática</option><option>Revenda de Utensilio Doméstico</option>
+          <option>WebSite de Arte</option><option>Comércio de Games</option>
+          <option>Comércio de Roupas</option><option>Confecção de Brindes e Presentes</option>
+          <option>Agência de Turismo</option><option>Comércio de Cadeiras</option>
+          <option>Desenvolvimento de WebSites</option><option>Imobiliária</option>
+          <option>Industria Textil</option><option>Auto Peças</option>
+          <option>Comércio de Ar-Condicionado</option><option>Escola de Idiomas</option>
+          <option>Transporte de Passageiros</option><option>Comércio de Crédito para Games</option>
+          <option>Comércio de Ingressos</option><option>Transportadora</option>
+          <option>Materiais Elétricos</option><option>Outro</option>
+        </select>
+        <label>Atividades Adicionais</label>
+        <div>
+          <div id="ativ-extras-wrap"></div>
+          <button class="bcanc" style="font-size:10px;height:26px;margin-top:4px" onclick="addAtiv()">+ Adicionar atividade</button>
+        </div>
+
+        <div class="csec">Preferência de Frete</div>
+        <label>Tipo de Frete</label>
+        <select id="c-tipo-frete" onchange="toggleTranspField(this.value)">
+          <option value="">Selecione...</option>
+          <option>Correios</option>
+          <option>Transportadora</option>
+          <option>Retirada na loja</option>
+          <option>Entrega própria</option>
+          <option>CIF (Remetente paga)</option>
+          <option>FOB (Destinatário paga)</option>
+        </select>
+        <label id="c-transp-lbl" style="display:none">Transportadora padrão</label>
+        <input type="text" id="c-transp-pad" placeholder="Nome da transportadora" style="display:none"/>
+
+        <div class="csec">Endereço Principal</div>
+        <label>CEP</label>
+        <div class="crow"><input type="text" id="c-cep" placeholder="00000-000" oninput="fmtCep(this)" onblur="consultaCEP(this.value)" maxlength="9"/><button class="bcanc" style="height:30px" onclick="buscarCep('c')">Buscar CEP</button></div>
+        <label>Tipo Logradouro</label><input type="text" id="c-tipo-log" placeholder="Rua, Av, Est..."/>
+        <label>Logradouro</label><input type="text" id="c-log"/>
+        <label>Número</label><input type="text" id="c-num" style="width:90px"/>
+        <label>Complemento</label><input type="text" id="c-comp"/>
+        <label>Bairro</label><input type="text" id="c-bairro"/>
+        <label>Cidade</label><input type="text" id="c-cidade" value="GUARULHOS"/>
+        <label>Estado</label><input type="text" id="c-estado" value="SP" style="width:55px"/>
+        <label>Cód. Município</label><input type="text" id="c-codmun" style="width:110px"/>
+
+        <div class="csec">Endereço de Entrega</div>
+        <label>Usar end. principal?</label>
+        <div style="display:flex;gap:14px;align-items:center;padding-top:4px">
+          <label class="chk"><input type="radio" name="sameaddr" value="sim" id="addr-sim" checked onchange="toggleEndEntrega(this)"/> Sim</label>
+          <label class="chk"><input type="radio" name="sameaddr" value="nao" id="addr-nao" onchange="toggleEndEntrega(this)"/> Não — outro endereço</label>
+        </div>
+        <div id="end-entrega-wrap" style="display:none;grid-column:1/-1">
+          <div class="cgrid" style="margin-top:6px">
+            <label style="font-size:9px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.5px;text-align:right">Entrega 1</label><div></div>
+            <label>CEP</label>
+            <div class="crow"><input type="text" id="c-cep2" placeholder="00000-000" oninput="fmtCep(this)" maxlength="9"/><button class="bcanc" style="height:30px" onclick="buscarCepX('c2')">Buscar</button></div>
+            <label>Logradouro</label><input type="text" id="c-log2"/>
+            <label>Número</label><input type="text" id="c-num2" style="width:90px"/>
+            <label>Complemento</label><input type="text" id="c-comp2"/>
+            <label>Bairro</label><input type="text" id="c-bairro2"/>
+            <label>Cidade</label><input type="text" id="c-cidade2"/>
+            <label>Estado</label><input type="text" id="c-estado2" style="width:55px"/>
+            <label style="font-size:9px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.5px;text-align:right;margin-top:6px">Entrega 2</label><div></div>
+            <label>CEP</label>
+            <div class="crow"><input type="text" id="c-cep3" placeholder="00000-000" oninput="fmtCep(this)" maxlength="9"/><button class="bcanc" style="height:30px" onclick="buscarCepX('c3')">Buscar</button></div>
+            <label>Logradouro</label><input type="text" id="c-log3"/>
+            <label>Número</label><input type="text" id="c-num3" style="width:90px"/>
+            <label>Bairro</label><input type="text" id="c-bairro3"/>
+            <label>Cidade</label><input type="text" id="c-cidade3"/>
+            <label>Estado</label><input type="text" id="c-estado3" style="width:55px"/>
+          </div>
+        </div>
+
+        <div class="csec">Contato</div>
+        <label>Telefone 1</label><input type="text" id="c-tel1" placeholder="(11) 00000-0000"/>
+        <label>Telefone 2</label><input type="text" id="c-tel2"/>
+        <label>Telefone 3</label><input type="text" id="c-tel3"/>
+        <label>Telefone 4</label><input type="text" id="c-tel4"/>
+        <label>Telefone 5</label><input type="text" id="c-tel5"/>
+        <label>WhatsApp</label><input type="text" id="c-wa"/>
+        <label>E-mail</label><input type="text" id="c-email"/>
+        <label>Site</label><input type="text" id="c-site"/>
+
+        <div class="csec">Financeiro</div>
+        <label>Limite de Crédito</label><input type="text" id="c-limite" value="R$ 0,00" class="currency" oninput="fmtMoeda(this)"/>
+        <label>Prazo de Pagamento</label>
+        <select id="c-prazo">
+          <option>À Vista</option><option>7 dias</option><option>14 dias</option><option>21 dias</option>
+          <option>28 dias</option><option>30 dias</option><option>45 dias</option><option>60 dias</option>
+        </select>
+        <label>Cód. GAMA</label><input type="text" id="c-gama"/>
+        <label>Observações</label><textarea id="c-obs"></textarea>
+      </div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="bsave" id="cli-save-btn" onclick="salvarCliente()">💾 Salvar Cliente</button>
+        <button class="bcanc" onclick="cancelarFormCli()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRODUTOS ===== -->
+<div id="pg-produtos" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>Cadastro de Produtos</div>
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ph">
+      <span id="prod-form-title">Novo Produto</span>
+      <span id="prod-cod-display" style="font-size:10px;font-weight:400;color:var(--mt)">Código automático</span>
+      <button class="badd" style="height:26px;padding:0 10px;font-size:10px" onclick="novoProduto()">+ Novo Produto</button>
+    </div>
+    <div style="padding:14px">
+      <div class="cgrid">
+        <label>Código *</label>
+        <div style="display:flex;gap:5px;align-items:center">
+          <input type="text" id="p-cod-edit" placeholder="01" style="width:65px;font-weight:600" title="Editável — gerado automaticamente"/>
+          <span style="font-size:10px;color:var(--mt)">editável</span>
+        </div>
+        <label>Cód. Cliente</label><input type="text" id="p-cod-cli" placeholder="Código do cliente"/>
+        <label>Descrição *</label>
+        <div style="display:flex;gap:4px;align-items:center">
+          <input type="text" id="p-desc" placeholder="Descrição completa do produto" style="flex:1"/>
+          <button type="button" class="bcanc" style="height:28px;font-size:13px;padding:0 8px" onclick="insertDiameter()" title="Inserir símbolo Ø">Ø</button>
+        </div>
+        <label>NCM</label><div style="position:relative;display:inline-block">
+          <input type="text" id="p-ncm" placeholder="00000000" style="width:120px"
+            list="ncm-list"
+            onkeydown="ncmTabHandler(event)"
+            oninput="ncmAutoFill(this.value)"/>
+          <datalist id="ncm-list">
+            <option value="80654245">Cartucho de tinta/toner</option>
+            <option value="84433210">Impressoras jato de tinta</option>
+            <option value="85168090">Resistências elétricas</option>
+            <option value="72202090">Aço inox</option>
+            <option value="85044090">Transformadores</option>
+          </datalist>
+        </div>
+        <label>CFOP</label><input type="text" id="p-cfop" placeholder="0000" style="width:85px"/>
+        <label>CEST</label><input type="text" id="p-cest" style="width:105px"/>
+        <label>Cód. Barras</label><input type="text" id="p-ean"/>
+        <label>Cód. Fornecedor</label><input type="text" id="p-codf"/>
+        <label>Desc. Fornecedor</label><input type="text" id="p-descf"/>
+        <label>Unidade</label><input type="text" id="p-un" value="PC" style="width:60px"/>
+        <label>Est. Mínimo</label><input type="text" id="p-min" value="0" style="width:75px"/>
+        <label>Peso (kg)</label><input type="text" id="p-peso" value="0,000" style="width:90px"/>
+        <label>Medidas (CxAxL)</label><input type="text" id="p-med" placeholder="0 x 0 x 0"/>
+        <label>Desconto %</label><input type="text" id="p-desc2" value="0,00" style="width:75px"/>
+        <label>Grupo</label><select id="p-grupo"><option>Selecione</option><option>Resistências</option><option>Cabos</option><option>Conectores</option><option>Ferramentas</option><option>Outros</option></select>
+        <label>Marca</label><input type="text" id="p-marca" placeholder="Marca do produto"/>
+        <label>Observações</label><textarea id="p-obs"></textarea>
+        <label>Estoque atual</label><input type="text" id="p-estq" value="0,000" style="width:95px"/>
+        <label>Valor à Prazo</label><input type="text" id="p-prazo" value="R$ 0,00" class="currency" oninput="fmtMoeda(this)"/>
+        <label>Valor à Vista</label><input type="text" id="p-vista" value="R$ 0,00" class="currency" oninput="fmtMoeda(this)"/>
+        <label>Custo</label><input type="text" id="p-custo" value="R$ 0,00" class="currency" oninput="fmtMoeda(this)"/>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px"><button class="bsave" onclick="salvarProduto()">💾 Salvar Produto</button><button class="bcanc" onclick="showPg('dash')">Cancelar</button></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ph">Produtos cadastrados <span id="prod-count" style="font-size:10px;font-weight:400;color:var(--mt)"></span></div>
+    <table class="tbl"><thead><tr><th>Cód.</th><th>Descrição</th><th>NCM</th><th>Un.</th><th>Estoque</th><th>Vl. Vista</th><th>Vl. Prazo</th><th>Custo</th><th>Ações</th></tr></thead>
+    <tbody id="body-produtos"><tr><td colspan="9" style="text-align:center;color:var(--mt);padding:16px">Nenhum produto cadastrado.</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- ===== RELATÓRIO ===== -->
+<div id="pg-relatorio" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>Relatório de Pedidos</div>
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ph">Filtros</div>
+    <div style="padding:11px"><div class="frow">
+      <div class="ffield" style="width:125px"><label>Data inicial</label><input type="text" id="rd1" placeholder="dd/mm/aaaa"/></div>
+      <div class="ffield" style="width:125px"><label>Data final</label><input type="text" id="rd2" placeholder="dd/mm/aaaa"/></div>
+      <div class="ffield" style="width:115px"><label>Status</label><select id="rs"><option value="">Todos</option><option>Confirmado</option><option>Pendente</option><option>Cancelado</option></select></div>
+      <div class="ffield"><label style="visibility:hidden">.</label><button class="badd" onclick="renderRel()">Filtrar</button></div>
+      <div class="ffield"><label style="visibility:hidden">.</label><button class="bcanc" onclick="limparRel()">Limpar</button></div>
+    </div></div>
+  </div>
+  <div class="panel">
+    <div class="ph">Resultados <span id="rel-count" style="font-size:10px;font-weight:400;color:var(--mt)"></span></div>
+    <table class="tbl"><thead><tr><th>Cód.</th><th>Data</th><th>Hora</th><th>Responsável</th><th>Cliente</th><th>Itens</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody id="body-rel"></tbody></table>
+  </div>
+</div>
+
+<!-- ===== PENDÊNCIAS ===== -->
+<div id="pg-pendencias" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>Pendências</div>
+  <div class="panel">
+    <div class="ph">Pedidos Pendentes</div>
+    <table class="tbl"><thead><tr><th>Cód.</th><th>Data</th><th>Cliente</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody id="body-pend"></tbody></table>
+  </div>
+</div>
+
+<!-- ===== FINANCEIRO ===== -->
+<div id="pg-financeiro" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Financeiro</div>
+  <div class="fin-grid">
+    <div class="panel"><div class="ph">Contas a Receber</div><table class="tbl"><thead><tr><th>Vencto</th><th>Cliente</th><th>Valor</th><th>Status</th></tr></thead><tbody id="body-rec"></tbody></table></div>
+    <div class="panel"><div class="ph">Contas a Pagar</div><table class="tbl"><thead><tr><th>Vencto</th><th>Fornecedor</th><th>Valor</th><th>Status</th></tr></thead><tbody id="body-pag"></tbody></table></div>
+  </div>
+  <div class="fin-grid">
+    <div class="panel"><div class="ph">Entradas</div><table class="tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="body-ent"></tbody></table></div>
+    <div class="panel"><div class="ph">Saídas</div><table class="tbl"><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="body-sai"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ===== CAIXA ===== -->
+<div id="pg-caixa" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>Caixa</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px">
+    <div class="kcard"><div class="kicon" style="background:rgba(25,135,84,.1)"><svg viewBox="0 0 24 24" style="stroke:var(--gn)"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="klabel">Saldo atual</div><div class="kval" style="color:var(--gn);font-size:15px">R$&nbsp;12.450,00</div></div></div>
+    <div class="kcard"><div class="kicon" style="background:rgba(25,135,84,.1)"><svg viewBox="0 0 24 24" style="stroke:var(--gn)"><path d="M12 5v14M5 12l7-7 7 7"/></svg></div><div><div class="klabel">Entradas hoje</div><div class="kval" style="color:var(--gn);font-size:15px">R$&nbsp;7.134,99</div></div></div>
+    <div class="kcard"><div class="kicon" style="background:rgba(220,53,69,.1)"><svg viewBox="0 0 24 24" style="stroke:var(--rd)"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div><div><div class="klabel">Saídas hoje</div><div class="kval" style="color:var(--rd);font-size:15px">R$&nbsp;2.300,00</div></div></div>
+  </div>
+  <div class="panel"><div class="ph">Movimentos do Dia</div><table class="tbl"><thead><tr><th>Hora</th><th>Tipo</th><th>Descrição</th><th>Valor</th></tr></thead><tbody id="body-cx"></tbody></table></div>
+</div>
+
+<!-- ===== NF ===== -->
+<div id="pg-nf" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M9 15l2 2 4-4"/></svg>Notas Fiscais</div>
+  <div class="panel"><div class="ph">Notas Emitidas</div>
+    <div class="empty"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><p>Nenhuma nota emitida ainda.</p><span style="font-size:10px;background:var(--ambg);color:var(--am);padding:4px 10px;border-radius:6px">Emita NF-e pela tela de Pedidos</span></div>
+  </div>
+</div>
+
+<!-- ===== USUÁRIOS ===== -->
+<div id="pg-usuarios" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Gerenciar Usuários</div>
+  <div class="panel" style="margin-bottom:10px">
+    <div class="ph">Usuários do Sistema<button class="badd" onclick="novoUsuario()" style="height:26px;padding:0 10px;font-size:10px">+ Novo Usuário</button></div>
+    <table class="tbl"><thead><tr><th>Login</th><th>Nome</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead>
+    <tbody id="body-usuarios"></tbody></table>
+  </div>
+  <div class="panel" id="user-form-panel" style="display:none">
+    <div class="ph"><span id="user-form-title">Novo Usuário</span></div>
+    <div style="padding:14px">
+      <div class="cgrid">
+        <div class="csec">Dados do Usuário</div>
+        <label>Nome completo *</label><input type="text" id="u-nome" placeholder="Nome do operador"/>
+        <label>Login *</label><input type="text" id="u-login" placeholder="Login de acesso (minúsculas)" autocomplete="off"/>
+        <label>Senha *</label><input type="password" id="u-pw" placeholder="Senha de acesso" autocomplete="new-password"/>
+        <label>Confirmar Senha</label><input type="password" id="u-pw2" placeholder="Confirmar senha"/>
+        <label>Perfil</label>
+        <select id="u-perfil">
+          <option>Administrador</option>
+          <option>Operador</option>
+          <option>Vendedor</option>
+          <option>Financeiro</option>
+          <option>Visualizador</option>
+        </select>
+        <label>Status</label>
+        <select id="u-ativo">
+          <option value="true">Ativo</option>
+          <option value="false">Inativo</option>
+        </select>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button class="badd" id="user-save-btn" onclick="salvarUsuario()">💾 Salvar Usuário</button>
+        <button class="bcanc" onclick="document.getElementById('user-form-panel').style.display='none'">Cancelar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HISTÓRICO ===== -->
+<!-- ===== BUSCA GERAL ===== -->
+<div id="pg-busca" style="display:none">
+  <div class="ptitle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;stroke:var(--acc)"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    Pesquisa Geral
+    <span style="font-size:11px;font-weight:400;color:var(--mt);margin-left:8px">Busque pedidos, clientes e produtos em um só lugar</span>
+  </div>
+
+  <!-- Barra de busca rápida -->
+  <div class="panel" style="margin-bottom:10px">
+    <div style="padding:14px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="position:relative;flex:1">
+          <input type="text" id="busca-rapida"
+            placeholder="Digite qualquer coisa — número de pedido, nome de cliente, código de produto..."
+            autocomplete="off"
+            oninput="buscaRapida(this.value)"
+            onkeydown="if(event.key==='Enter')buscaRapida(this.value)"
+            style="width:100%;padding:10px 42px 10px 14px;border:2px solid var(--acc);border-radius:10px;font-size:13px;color:var(--tx);background:var(--ibg);outline:none"/>
+          <svg viewBox="0 0 24 24" style="position:absolute;right:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mt);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <button class="bcanc" onclick="limparBusca()">Limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Abas de filtro -->
+  <div style="display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap">
+    <button class="srch-tab on" id="btab-ped"  onclick="setBuscaTab('ped')" >📋 Pedidos</button>
+    <button class="srch-tab"   id="btab-cli"  onclick="setBuscaTab('cli')" >👥 Clientes</button>
+    <button class="srch-tab"   id="btab-prod" onclick="setBuscaTab('prod')">📦 Produtos</button>
+    <button class="srch-tab"   id="btab-all"  onclick="setBuscaTab('all')" >🔎 Todos</button>
+  </div>
+
+  <!-- Filtros avançados por aba -->
+  <div id="bfiltro-ped" class="panel" style="margin-bottom:10px">
+    <div class="ph">Filtros — Pedidos</div>
+    <div style="padding:10px">
+      <div class="frow">
+        <div class="ff" style="width:110px"><label>Nº Pedido</label><input type="text" id="bf-ped-num" placeholder="6955" oninput="execBusca()"/></div>
+        <div class="ff" style="flex:1"><label>Cliente</label><input type="text" id="bf-ped-cli" placeholder="Nome ou parte" oninput="execBusca()"/></div>
+        <div class="ff" style="width:128px"><label>Data inicial</label><input type="text" id="bf-ped-d1" placeholder="dd/mm/aaaa" readonly style="cursor:pointer" onclick="calOpen('bf-ped-d1','bf-ped-d2')"/></div>
+        <div class="ff" style="width:128px"><label>Data final</label><input type="text" id="bf-ped-d2" placeholder="dd/mm/aaaa" readonly style="cursor:pointer" onclick="calOpen('bf-ped-d2','bf-ped-d1')"/></div>
+        <div class="ff" style="width:110px"><label>Status</label>
+          <select id="bf-ped-status" onchange="execBusca()">
+            <option value="">Todos</option>
+            <option>Confirmado</option><option>Pendente</option><option>Cancelado</option>
+          </select>
+        </div>
+        <div class="ff" style="width:100px"><label>Responsável</label><input type="text" id="bf-ped-resp" placeholder="Nome" oninput="execBusca()"/></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bfiltro-cli" class="panel" style="display:none;margin-bottom:10px">
+    <div class="ph">Filtros — Clientes</div>
+    <div style="padding:10px">
+      <div class="frow">
+        <div class="ff" style="width:90px"><label>Código</label><input type="text" id="bf-cli-cod" placeholder="1001" oninput="execBusca()"/></div>
+        <div class="ff" style="flex:1"><label>Nome / Razão Social</label><input type="text" id="bf-cli-nome" placeholder="Nome ou parte" oninput="execBusca()"/></div>
+        <div class="ff" style="width:160px"><label>CNPJ / CPF</label><input type="text" id="bf-cli-cnpj" placeholder="00.000.000/0000-00" oninput="execBusca()"/></div>
+        <div class="ff" style="width:110px"><label>Cidade</label><input type="text" id="bf-cli-cidade" placeholder="Guarulhos" oninput="execBusca()"/></div>
+        <div class="ff" style="width:120px"><label>Regime</label>
+          <select id="bf-cli-regime" onchange="execBusca()">
+            <option value="">Todos</option>
+            <option>Simples Nacional</option><option>Lucro Presumido</option>
+            <option>Lucro Real</option><option>MEI</option><option>Isento</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bfiltro-prod" class="panel" style="display:none;margin-bottom:10px">
+    <div class="ph">Filtros — Produtos</div>
+    <div style="padding:10px">
+      <div class="frow">
+        <div class="ff" style="width:80px"><label>Código</label><input type="text" id="bf-prod-cod" placeholder="01" oninput="execBusca()"/></div>
+        <div class="ff" style="width:110px"><label>Cód. Cliente</label><input type="text" id="bf-prod-codcli" placeholder="Cód. cli" oninput="execBusca()"/></div>
+        <div class="ff" style="flex:1"><label>Descrição</label><input type="text" id="bf-prod-desc" placeholder="Nome ou parte" oninput="execBusca()"/></div>
+        <div class="ff" style="width:100px"><label>NCM</label><input type="text" id="bf-prod-ncm" placeholder="00000000" oninput="execBusca()"/></div>
+        <div class="ff" style="width:120px"><label>Grupo</label><input type="text" id="bf-prod-grupo" placeholder="Grupo" oninput="execBusca()"/></div>
+        <div class="ff" style="width:100px"><label>Marca</label><input type="text" id="bf-prod-marca" placeholder="Marca" oninput="execBusca()"/></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div class="panel">
+    <div class="ph">
+      <span>Resultados</span>
+      <span id="busca-count" style="font-size:10px;font-weight:400;color:var(--mt)"></span>
+    </div>
+    <div id="busca-results" style="min-height:100px">
+      <div style="text-align:center;color:var(--mt);padding:30px;font-size:12px">
+        <svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:var(--bd);fill:none;stroke-width:1.5;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Digite na barra de busca ou selecione uma aba para filtrar
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== IMPRESSÃO DE PEDIDO ===== -->
+<div id="pg-impressao" style="display:none">
+  <div class="ptitle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;stroke:var(--acc)"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+    Pedido Nº <span id="imp-num-title">—</span>
+    <div style="margin-left:auto;display:flex;gap:7px">
+      <button class="badd" onclick="window.print()" style="display:flex;align-items:center;gap:5px">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <button class="bcanc" onclick="showPg('pedido')">← Voltar ao Pedido</button>
+    </div>
+  </div>
+
+  <!-- Seletor de tipo -->
+  <div style="display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap" id="imp-tipo-bar">
+    <button class="srch-tab on" id="itp-ped" onclick="setImpTipo('ped')">📋 Pedido (com valores)</button>
+    <button class="srch-tab" id="itp-fab" onclick="setImpTipo('fab')">🏭 Fábrica (sem valores)</button>
+    <button class="srch-tab" id="itp-etq" onclick="setImpTipo('etq')">🏷 Etiqueta</button>
+    <button class="srch-tab" id="itp-decl" onclick="setImpTipo('decl')">📄 Declaração de Conteúdo</button>
+    <button class="srch-tab" id="itp-com" onclick="setImpTipo('com')">📝 Comanda</button>
+  </div>
+
+  <!-- Área de impressão -->
+  <div id="imp-area" class="panel" style="padding:20px;font-family:'Courier New',monospace;font-size:11px">
+    <!-- Conteúdo gerado dinamicamente -->
+  </div>
+</div>
+
+<div id="pg-historico" style="display:none">
+  <div class="ptitle"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Histórico do Sistema</div>
+  <div class="panel"><div class="ph">Log de Atividades</div>
+    <table class="tbl"><thead><tr><th>Data</th><th>Hora</th><th>Usuário</th><th>Ação</th><th>Detalhes</th></tr></thead>
+    <tbody id="body-hist"></tbody></table>
+  </div>
+</div>
+
+</div><!-- /ct -->
+</div><!-- /ml -->
+<div class="foot">Dynatec V2.777 · SGE &nbsp;|&nbsp; Copyright © 2026. SMB Solution. Todos os direitos reservados.</div>
+</div><!-- /app -->
+
+<input type="file" id="fi" accept="image/*" style="display:none" onchange="handleImg(event)"/>
+    <!-- Aplicação: scripts na ordem de dependência -->
+    <script src="js/modules/01-config.js"></script>
+    <script src="js/modules/02-state.js"></script>
+    <script src="js/modules/03-auth.js"></script>
+    <script src="js/modules/04-theme.js"></script>
+    <script src="js/modules/05-ui-shell.js"></script>
+    <script src="js/modules/06-memos-pedidos.js"></script>
+    <script src="js/modules/07-cadastro-cliente.js"></script>
+    <script src="js/modules/08-produto-listas-modal.js"></script>
+    <script src="js/modules/09-pedido-pesquisa-impressao.js"></script>
+    <script src="js/modules/10-utils-datetime.js"></script>
+    <script src="js/modules/11-persistence.js"></script>
+    <script src="js/modules/12-kpi-topbar.js"></script>
+    <script src="js/modules/13-toast-salvar.js"></script>
+    <script src="js/modules/14-datas-feriados.js"></script>
+    <script src="js/modules/15-modal-entrega.js"></script>
+    <script src="js/modules/16-api-cnpj-cep.js"></script>
+    <script src="js/modules/17-atraso-init.js"></script>
+<div id="toast"></div>
+<div class="mov" id="m-entrega">
+  <div class="mbox" style="width:360px">
+    <button class="mclose" onclick="closeM('m-entrega')">×</button>
+    <div class="mtitle">📅 Data de Entrega</div>
+    <div style="margin-bottom:12px;font-size:11px;color:var(--mt)">
+      Pedido criado em: <strong id="m-entrega-criacao" style="color:var(--tx)">—</strong>
+    </div>
+    <div class="mgrid">
+      <label>Nova data de entrega</label>
+      <div style="position:relative">
+        <input type="text" id="m-entrega-data" placeholder="dd/mm/aaaa" readonly style="cursor:pointer;width:100%;padding:6px 9px;border:1.5px solid var(--bd);border-radius:7px;font-size:12px;color:var(--tx);background:var(--ibg);outline:none"/>
+        <div id="cal-pop-m-entrega-data" class="cal-popup"></div>
+      </div>
+      <label>Prazo</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(5)">5 dias úteis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(7)">7 dias úteis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(10)">10 dias úteis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(15)">15 dias úteis</button>
+        <button class="bcanc" style="font-size:10px;padding:4px 10px" onclick="setEntregaDias(30)">30 dias</button>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="mbp" onclick="confirmarEntrega()">✅ Confirmar</button>
+      <button class="mbs" onclick="closeM('m-entrega')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="moverlay" id="m-atraso">
+  <div class="mbox xw" style="width:660px">
+    <button class="mclose" onclick="closeM('m-atraso')">×</button>
+    <div class="mtitle" style="display:flex;align-items:center;gap:8px">
+      <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:#ef4444;fill:none;stroke-width:2.5;stroke-linecap:round;flex-shrink:0">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      Pedidos em Atraso
+      <span id="m-atraso-count" style="font-size:10px;background:#fecaca;color:#991b1b;padding:2px 8px;border-radius:20px;font-weight:700"></span>
+    </div>
+    <p style="font-size:11px;color:var(--mt);margin-bottom:12px">Pedidos com status <strong>Pendente</strong> cuja data de entrega já passou.</p>
+    <div id="m-atraso-body" style="max-height:380px;overflow-y:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>Nº</th><th>Criado em</th><th>Cliente</th><th>Resp.</th>
+          <th>Entrega Prev.</th><th>Dias em Atraso</th><th>Total</th><th>Ação</th>
+        </tr></thead>
+        <tbody id="tbody-atraso"></tbody>
+      </table>
+    </div>
+    <div class="mfooter">
+      <button class="mbs" onclick="closeM('m-atraso')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
